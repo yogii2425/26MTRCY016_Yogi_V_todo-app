@@ -15,8 +15,11 @@
 <h1>To-Do List</h1>
 <form id="f"><input type="text" id="title" placeholder="Add a task..." autocomplete="off"><button>Add</button></form>
 <ul id="list"></ul>
+<p><a href="#" id="tg" style="font-size:12px;color:#888">Show details</a></p>
+<div id="box" style="display:none">
 <h2>Behind the scenes: HTTP requests and the SQL they ran (newest first)</h2>
 <div id="trace"></div>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 async function api(method, path, body){
@@ -31,6 +34,7 @@ async function load(){
   showTrace();
 }
 async function showTrace(){
+  if($('box').style.display==='none') return;
   const tr = await api('GET','/api/trace');
   $('trace').innerHTML = tr.map(x=>`<div><b>${x.time}</b> ${x.request} -> <span class="${x.status<400?'ok':'bad'}">${x.status}</span> (${x.ms} ms)
    ${x.sql.map(s=>`<div class="sql">SQL: ${esc(s)}</div>`).join('')}</div>`).join('');
@@ -40,5 +44,7 @@ $('f').onsubmit = async e => { e.preventDefault(); const t=$('title').value.trim
   await api('POST','/api/todos',{title:t}); $('title').value=''; load(); };
 const toggle = async id => { await api('PATCH','/api/todos/'+id); load(); };
 const del = async id => { await api('DELETE','/api/todos/'+id); load(); };
+$('tg').onclick = e => { e.preventDefault(); const b=$('box'); const open=b.style.display==='none';
+  b.style.display = open?'block':'none'; $('tg').textContent = open?'Hide details':'Show details'; if(open) showTrace(); };
 load();
 </script></body></html>
